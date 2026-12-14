@@ -1,0 +1,71 @@
+<div class="shell">
+  <aside class="sidebar">
+    <a href="/" class="brand"><span class="brand-icon" aria-hidden="true">L</span> Ledger<span class="brand-dot">.</span></a>
+    <div class="sidebar-label">PERSONAL FINANCE</div>
+    <div class="nav-active"><span aria-hidden="true">▦</span> Overview</div>
+    <div class="sidebar-note"><span class="status-dot"></span> Local workspace<br><small>Your data stays in your local database.</small></div>
+    <div class="sidebar-footer">Built by Carlos Cardoza<br><span>Angular + Spring Boot</span></div>
+  </aside>
+
+  <main>
+    <header class="page-header">
+      <div><p class="eyebrow">A LITTLE CLARITY, EVERY MONTH</p><h1>Your money, at a glance.</h1><p class="muted">Track what comes in, understand what goes out.</p></div>
+      <label class="month-control">Viewing month<input type="month" aria-label="Viewing month" min="1900-01" max="2100-12" [value]="month()" (change)="changeMonth($event)"></label>
+    </header>
+
+    @if (error()) {<div class="alert error" role="alert">{{ error() }} <button type="button" (click)="refresh()" [disabled]="loading()">Retry</button></div>}
+    @if (notice()) {<div class="alert success" role="status">{{ notice() }}</div>}
+
+    <section class="summary-grid" aria-label="Monthly summary" [attr.aria-busy]="loading()">
+      <article class="summary-card balance"><div class="card-label">Available balance <span aria-hidden="true">↗</span></div><strong>{{ summary().balance | currency:'USD' }}</strong><p>Income minus expenses this month</p></article>
+      <article class="summary-card"><div class="card-label">Total income <span class="income-icon" aria-hidden="true">↓</span></div><strong>{{ summary().income | currency:'USD' }}</strong><p>All income recorded this month</p></article>
+      <article class="summary-card"><div class="card-label">Total expenses <span class="expense-icon" aria-hidden="true">↑</span></div><strong>{{ summary().expenses | currency:'USD' }}</strong><p>{{ summary().count }} transactions in your ledger</p></article>
+    </section>
+
+    <div class="content-grid">
+      <section class="panel transactions-panel">
+        <div class="panel-heading"><div><h2>Transactions</h2><p class="muted">The details behind your month.</p></div><span class="count-pill">{{ filteredEntries().length }} entries</span></div>
+        <div class="filters">
+          <input type="search" aria-label="Search transactions" placeholder="Search description or category" [value]="search()" (input)="changeSearch($event)">
+          <select aria-label="Transaction type filter" [value]="filterType()" (change)="changeType($event)"><option value="ALL">All types</option><option value="INCOME">Income</option><option value="EXPENSE">Expenses</option></select>
+        </div>
+        @if (loading()) {<p class="empty" role="status">Loading your ledger…</p>}
+        @else if (filteredEntries().length === 0) {
+          <div class="empty"><div class="empty-icon" aria-hidden="true">＋</div><h3>A fresh start.</h3><p>Add your first transaction using the form.</p><button type="button" class="secondary" (click)="loadDemo()" [disabled]="saving()">Try sample data</button><small>Sample data loads only when the entire ledger is empty.</small></div>
+        }
+        @else {
+          <div class="table-scroll"><table><thead><tr><th>Description</th><th>Date</th><th class="amount-column">Amount</th><th><span class="sr-only">Actions</span></th></tr></thead>
+          <tbody>@for (entry of filteredEntries(); track entry.id) {<tr>
+            <td><div class="entry-name">{{ entry.description }}</div><span class="category-tag">{{ entry.category }}</span></td>
+            <td class="date-cell">{{ entry.date | date:'MMM d, yyyy':'UTC' }}</td>
+            <td class="amount-column" [class.income-text]="entry.type === 'INCOME'">{{ entry.type === 'INCOME' ? '+' : '−' }}{{ entry.amount | currency:'USD' }}</td>
+            <td class="row-actions"><button type="button" (click)="startEdit(entry)" [disabled]="saving()" [attr.aria-label]="'Edit ' + entry.description">Edit</button><button type="button" class="delete" (click)="remove(entry)" [disabled]="saving()" [attr.aria-label]="'Delete ' + entry.description">Delete</button></td>
+          </tr>}</tbody></table></div>
+        }
+      </section>
+
+      <div class="right-column">
+        <section class="panel form-panel" id="entry-form">
+          <div class="panel-heading"><div><h2>{{ editing() ? 'Edit transaction' : 'Add transaction' }}</h2><p class="muted">Small entries. A clearer picture.</p></div></div>
+          <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+            <div class="form-row"><div><label for="type">Type</label><select id="type" formControlName="type"><option value="EXPENSE">Expense</option><option value="INCOME">Income</option></select></div><div><label for="date">Date</label><input id="date" type="date" min="1900-01-01" max="2100-12-31" formControlName="date"></div></div>
+            @if (invalid('date')) {<small class="field-error">Choose a date between 1900 and 2100.</small>}
+            <label for="description">Description</label><input id="description" formControlName="description" maxlength="120" placeholder="e.g. Weekly groceries" [attr.aria-invalid]="invalid('description')">
+            @if (invalid('description')) {<small class="field-error">Enter a description, up to 120 characters.</small>}
+            <div class="form-row"><div><label for="amount">Amount (USD)</label><input id="amount" type="number" step="0.01" min="0.01" max="9999999.99" formControlName="amount" placeholder="0.00" [attr.aria-invalid]="invalid('amount')"></div><div><label for="category">Category</label><input id="category" formControlName="category" list="category-options" maxlength="40" [attr.aria-invalid]="invalid('category')"><datalist id="category-options">@for (category of categories; track category) {<option [value]="category"></option>}</datalist></div></div>
+            @if (invalid('amount')) {<small class="field-error">Use a positive amount with at most two decimal places.</small>}
+            @if (invalid('category')) {<small class="field-error">Enter a category, up to 40 characters.</small>}
+            <button class="primary submit" type="submit" [disabled]="saving()">{{ saving() ? 'Saving…' : editing() ? 'Save changes' : '+ Add transaction' }}</button>
+            @if (editing()) {<button type="button" class="text-button" (click)="cancelEdit()" [disabled]="saving()">Cancel editing</button>}
+          </form>
+        </section>
+
+        <section class="panel categories-panel"><h2>Where it goes</h2><p class="muted">Expense breakdown for this month.</p>
+          @for (item of categoryBars(); track item.category) {<div class="category-row"><div><span>{{ item.category }}</span><strong>{{ item.amount | currency:'USD' }}</strong></div><div class="bar-track" role="img" [attr.aria-label]="item.category + ': ' + item.percentage + ' percent of expenses'"><div [style.width.%]="item.percentage"></div></div></div>}
+          @if (!categoryBars().length) {<p class="category-empty">Your categories will appear here as you add expenses.</p>}
+        </section>
+      </div>
+    </div>
+    <footer class="page-footer">A local portfolio application. USD accounting. No bank connections.</footer>
+  </main>
+</div>
