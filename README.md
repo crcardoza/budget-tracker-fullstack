@@ -1,8 +1,14 @@
 # Ledger — Budget Tracker
 
-A complete local budget tracker with an Angular interface and a Spring Boot API.
+**[Try Ledger live ↗](https://budget.carlosrcardoza.uk/)** · [View portfolio](https://carlosrcardoza.uk/)
 
-## Features
+Track income and expenses by month with Angular and a Spring Boot API.
+
+Select **Try sample data**. Edit **Weekly groceries**, change the amount from `145.60` to `100.00` and select **Save changes**. The balance should rise to **$2,652.00**.
+
+The live demo gives you a separate 30-minute session. Use fictional data only. The local version below saves entries to an H2 database on disk.
+
+## Local application features
 
 - Add, edit, delete, search, and filter income and expenses.
 - Monthly income, expenses, balance, and expense categories.
