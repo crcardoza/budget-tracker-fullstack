@@ -1,9 +1,11 @@
 import { CommonModule } from '@angular/common';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, HostListener, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { BudgetEntry, BudgetSummary, EntryType, localDate } from './models';
+
+import { hosted, preference, remember, spanish } from './language';
 
 @Component({
   selector: 'app-root',
@@ -37,14 +39,59 @@ export class AppComponent implements OnInit {
     const query = this.search().trim().toLowerCase();
     return this.entries().filter(entry =>
       (this.filterType() === 'ALL' || entry.type === this.filterType()) &&
-      (!query || (entry.description + ' ' + entry.category).toLowerCase().includes(query)));
+      (!query || (entry.description + ' ' + entry.category + ' ' + this.sample(entry.description) + ' ' + this.sample(entry.category)).toLowerCase().includes(query)));
   });
   readonly categoryBars = computed(() => this.summary().categories.map(item => ({
     ...item,
     percentage: this.summary().expenses > 0 ? Math.round(item.amount / this.summary().expenses * 100) : 0
   })));
 
+  readonly es = signal(preference() === 'es');
+  private readonly demo: Record<string, string> = {
+    'Local workspace': '30-minute demo',
+    'Your data stays in your local database.': 'Use sample data only. No account needed.',
+    'Track what comes in, understand what goes out.': '30-minute demo. Try sample data or add fictional entries.',
+    'A local portfolio application. USD accounting. No bank connections.':
+      'Temporary demo. Use fictional data only. USD accounting. No bank connections.'
+  };
+
+  t(key: string): string {
+    const label = hosted && Object.hasOwn(this.demo, key) ? this.demo[key] : key;
+    return this.es() && Object.hasOwn(spanish, label) ? spanish[label] : label;
+  }
+
+  sample(text: string): string {
+    return this.categories.includes(text) || ['Monthly salary', 'Freelance project', 'Apartment rent',
+      'Weekly groceries', 'Bus pass'].includes(text) ? this.t(text) : text;
+  }
+
+  dateText(date: string): string {
+    return new Intl.DateTimeFormat(this.es() ? 'es-US' : 'en-US', {dateStyle: 'medium', timeZone: 'UTC'}).format(new Date(date));
+  }
+
+  toggleLanguage(): void {
+    const language = this.es() ? 'en' : 'es';
+    remember(language);
+    this.applyLanguage(language);
+  }
+
+  @HostListener('window:pageshow')
+  @HostListener('window:focus')
+  syncLanguage(): void {
+    this.applyLanguage(preference());
+  }
+
+  private applyLanguage(language: string): void {
+    this.es.set(language === 'es');
+    document.documentElement.lang = language;
+    document.title = this.t('Ledger — Personal Budget');
+    if (!this.editing() && this.form.controls.category.pristine) {
+      this.form.controls.category.setValue(this.t('Food'));
+    }
+  }
+
   ngOnInit(): void {
+    this.syncLanguage();
     void this.refresh();
   }
 
@@ -78,6 +125,7 @@ export class AppComponent implements OnInit {
     if (this.form.invalid || this.saving()) return;
     const payload = this.form.getRawValue();
     const current = this.editing();
+    if (!current && this.form.controls.category.pristine) payload.category = 'Food';
     this.saving.set(true);
     this.error.set('');
     this.notice.set('');
@@ -105,11 +153,11 @@ export class AppComponent implements OnInit {
 
   cancelEdit(): void {
     this.editing.set(null);
-    this.form.reset({type: 'EXPENSE', description: '', category: 'Food', amount: '', date: localDate()});
+    this.form.reset({type: 'EXPENSE', description: '', category: this.t('Food'), amount: '', date: localDate()});
   }
 
   async remove(entry: BudgetEntry): Promise<void> {
-    if (this.saving() || !window.confirm('Delete "' + entry.description + '"? This cannot be undone.')) return;
+    if (this.saving() || !window.confirm(this.es() ? '¿Eliminar «' + this.sample(entry.description) + '»? Esta acción es irreversible.' : 'Delete "' + entry.description + '"? This cannot be undone.')) return;
     this.saving.set(true);
     this.error.set('');
     this.notice.set('');
@@ -168,7 +216,9 @@ export class AppComponent implements OnInit {
       if (error.status === 0 || error.status === 502 || error.status === 504) {
         return 'The API is unavailable. Check that the backend is running, then retry.';
       }
-      return error.error?.detail ?? 'The request could not be completed. Please check your entries.';
+      const detail = error.error?.detail;
+      if (typeof detail === 'string' && Object.hasOwn(spanish, detail)) return detail;
+      return 'The request could not be completed. Please check your entries.';
     }
     return 'Something went wrong. Please retry.';
   }

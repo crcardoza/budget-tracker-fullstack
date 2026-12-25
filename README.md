@@ -2,6 +2,10 @@
 
 **[Try Ledger live ↗](https://budget.carlosrcardoza.uk/)** · [View portfolio](https://carlosrcardoza.uk/)
 
+Switch between **Español** and **English** without leaving the current month or resetting your form.
+
+Selecciona **Probar datos de ejemplo** y revisa los ingresos, gastos y saldo del mes.
+
 Track income and expenses by month with Angular and a Spring Boot API.
 
 Select **Try sample data**. Edit **Weekly groceries**, change the amount from `145.60` to `100.00` and select **Save changes**. The balance should rise to **$2,652.00**.

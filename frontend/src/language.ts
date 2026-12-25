@@ -1,0 +1,106 @@
+export const hosted = /(^|\.)carlosrcardoza\.uk$/.test(location.hostname);
+
+export function preference() {
+  try {
+    const value = hosted ? document.cookie.match(/(?:^|; *)cc_lang=(en|es)(?:;|$)/)?.[1]
+      : localStorage.getItem('cc_lang');
+    return value === 'es' ? 'es' : 'en';
+  } catch { return 'en'; }
+}
+
+export function remember(language: string) {
+  try {
+    if (hosted) document.cookie = 'cc_lang=' + language + '; Domain=carlosrcardoza.uk; Path=/; Max-Age=31536000; Secure; SameSite=Lax';
+    else localStorage.setItem('cc_lang', language);
+  } catch { /* Still switch the current page when storage is blocked. */ }
+}
+
+export const spanish: Record<string, string> = {
+  "PERSONAL FINANCE": "FINANZAS PERSONALES",
+  "Overview": "Resumen",
+  "Local workspace": "Espacio local",
+  "Your data stays in your local database.": "Tus datos se guardan en tu base de datos local.",
+  "Built by Carlos Cardoza": "Creado por Carlos Cardoza",
+  "A LITTLE CLARITY, EVERY MONTH": "TUS FINANZAS MES A MES",
+  "Your money, at a glance.": "Tu dinero de un vistazo.",
+  "Track what comes in, understand what goes out.": "Registra tus ingresos y descubre en qué gastas.",
+  "Viewing month": "Mes seleccionado",
+  "Retry": "Reintentar",
+  "Monthly summary": "Resumen mensual",
+  "Available balance": "Saldo disponible",
+  "Income minus expenses this month": "Ingresos menos gastos del mes",
+  "Total income": "Ingresos totales",
+  "All income recorded this month": "Todos los ingresos registrados este mes",
+  "Total expenses": "Gastos totales",
+  "transactions in your ledger": "movimientos registrados",
+  "Transactions": "Movimientos",
+  "The details behind your month.": "Detalle del mes.",
+  "entries": "registros",
+  "Search transactions": "Buscar movimientos",
+  "Search description or category": "Buscar descripción o categoría",
+  "Transaction type filter": "Filtrar por tipo de movimiento",
+  "All types": "Todos los tipos",
+  "Income": "Ingresos",
+  "Expenses": "Gastos",
+  "Loading your ledger…": "Cargando movimientos…",
+  "A fresh start.": "Empecemos.",
+  "Add your first transaction using the form.": "Agrega tu primer movimiento con el formulario.",
+  "Try sample data": "Probar datos de ejemplo",
+  "Sample data loads only when the entire ledger is empty.": "Solo puedes cargar ejemplos si no hay movimientos en ningún mes.",
+  "Description": "Descripción",
+  "Date": "Fecha",
+  "Amount": "Importe",
+  "Actions": "Acciones",
+  "Edit": "Editar",
+  "Delete": "Eliminar",
+  "Edit transaction": "Editar movimiento",
+  "Add transaction": "Agregar movimiento",
+  "Small entries. A clearer picture.": "Registra un ingreso o un gasto.",
+  "Type": "Tipo",
+  "Expense": "Gasto",
+  "Choose a date between 1900 and 2100.": "Elige una fecha entre 1900 y 2100.",
+  "e.g. Weekly groceries": "Ej. Compras de la semana",
+  "Enter a description, up to 120 characters.": "Escribe una descripción de hasta 120 caracteres.",
+  "Amount (USD)": "Importe (USD)",
+  "Category": "Categoría",
+  "Use a positive amount with at most two decimal places.": "Usa un importe positivo de hasta dos decimales.",
+  "Enter a category, up to 40 characters.": "Escribe una categoría de hasta 40 caracteres.",
+  "Saving…": "Guardando…",
+  "Save changes": "Guardar cambios",
+  "+ Add transaction": "+ Agregar movimiento",
+  "Cancel editing": "Cancelar edición",
+  "Where it goes": "Distribución de gastos",
+  "Expense breakdown for this month.": "Gastos del mes por categoría.",
+  "percent of expenses": "por ciento de los gastos",
+  "Your categories will appear here as you add expenses.": "Aquí verás tus categorías al agregar gastos.",
+  "A local portfolio application. USD accounting. No bank connections.": "Aplicación local de portafolio. Importes en USD. Sin conexión a bancos.",
+  "Demo session ended. Reload the page to start again.": "La sesión terminó. Recarga la página para empezar de nuevo.",
+    "Demo limit reached. Wait a minute.": "Alcanzaste el límite de la demo. Espera un minuto.",
+    "Demo temporarily unavailable": "La demo no está disponible en este momento.",
+    "30-minute demo": "Demo de 30 minutos",
+  "Use sample data only. No account needed.": "Usa solo datos ficticios. Sin registro.",
+  "Temporary demo. Use fictional data only. USD accounting. No bank connections.": "Demo temporal. Usa solo datos ficticios. Importes en USD. Sin conexión a bancos.",
+  "30-minute demo. Try sample data or add fictional entries.": "Demo de 30 minutos. Prueba los ejemplos o agrega movimientos ficticios.",
+  "Transaction updated.": "Movimiento actualizado.",
+  "Transaction added.": "Movimiento agregado.",
+  "Transaction deleted.": "Movimiento eliminado.",
+  "Sample ledger loaded. All amounts are fictional.": "Ejemplo cargado. Todos los importes son ficticios.",
+  "Demo is only available for an empty ledger": "El ejemplo requiere un registro vacío.",
+  "Demo limit reached": "Alcanzaste el límite de la demo.",
+  "The API is unavailable. Check that the backend is running, then retry.": "Servicio no disponible. Comprueba la conexión y vuelve a intentarlo.",
+  "The request could not be completed. Please check your entries.": "No se pudo completar la solicitud. Revisa tus datos.",
+  "Something went wrong. Please retry.": "Ocurrió un error. Vuelve a intentarlo.",
+  "Ledger — Personal Budget": "Ledger — Presupuesto personal",
+  "Food": "Comida",
+  "Housing": "Vivienda",
+  "Transport": "Transporte",
+  "Health": "Salud",
+  "Entertainment": "Ocio",
+  "Work": "Trabajo",
+  "Other": "Otros",
+  "Monthly salary": "Sueldo mensual",
+  "Freelance project": "Proyecto independiente",
+  "Apartment rent": "Alquiler del apartamento",
+  "Weekly groceries": "Compras de la semana",
+  "Bus pass": "Pase de autobús"
+};
