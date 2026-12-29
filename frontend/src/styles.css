@@ -18,3 +18,19 @@ main,.content-grid>*,.form-row>*,.summary-card{min-width:0}
   .summary-card strong{font-size:clamp(19px,6.1vw,25px)}
 }
 @media(max-width:380px){.summary-card,.panel{padding:14px}.form-row{grid-template-columns:1fr}.summary-card strong{font-size:18px}}
+
+:root{--control-ink:#17655d}
+/* Native fallback preserves keyboard navigation and the mobile system picker. */
+select,input:is([type=date],[type=datetime-local],[type=month]){min-height:44px;border-radius:12px;accent-color:var(--control-ink);cursor:pointer}
+select:focus-visible,input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--control-ink);outline-offset:3px}
+input::-webkit-calendar-picker-indicator{background-color:color-mix(in srgb,var(--control-ink) 12%,white);padding:5px;border-radius:7px;cursor:pointer}
+@supports (appearance:base-select){
+ select,select::picker(select){appearance:base-select}
+ select{align-items:center;gap:10px}
+ select::picker-icon{color:var(--control-ink)}
+ select::picker(select){background:white;color:#173041;border:1px solid #c8d5df;border-radius:14px;padding:5px;margin-block:5px;box-shadow:0 12px 30px #0f243629;max-height:min(50dvh,360px)}
+ option{min-height:44px;padding:8px 12px;border-radius:9px}
+ option:checked{background:color-mix(in srgb,var(--control-ink) 10%,white);color:var(--control-ink);font-weight:650}
+ option:is(:hover,:focus-visible){background:var(--control-ink);color:white}
+}
+
