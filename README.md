@@ -6,7 +6,7 @@ Switch between **Español** and **English** without leaving the current month or
 
 Selecciona **Probar datos de ejemplo** y revisa los ingresos, gastos y saldo del mes.
 
-Track income and expenses by month with Angular and a Spring Boot API.
+Track income and expenses by month with Angular and a Spring Boot API. Use the month picker to browse entries. Choose a suggested category or enter your own.
 
 Select **Try sample data**. Edit **Weekly groceries**, change the amount from `145.60` to `100.00` and select **Save changes**. The balance should rise to **$2,652.00**.
 
@@ -29,6 +29,7 @@ The live demo gives you a separate 30-minute session. Use fictional data only. T
 | Spring Boot | 4.2.0 |
 | Angular | 21.2.27 (LTS line) |
 | Angular CLI/build | 21.2.33 |
+| PrimeNG / Aura theme | 21.1.10 / @primeuix/themes 2.0.3 |
 | TypeScript | 5.9.3 |
 | Node.js | 20.19+, 22.12+, or 24+ as supported by Angular 21 |
 | Maven | 3.6.3+ |

@@ -20,17 +20,48 @@ main,.content-grid>*,.form-row>*,.summary-card{min-width:0}
 @media(max-width:380px){.summary-card,.panel{padding:14px}.form-row{grid-template-columns:1fr}.summary-card strong{font-size:18px}}
 
 :root{--control-ink:#17655d}
-/* Native fallback preserves keyboard navigation and the mobile system picker. */
-select,input:is([type=date],[type=datetime-local],[type=month]){min-height:44px;border-radius:12px;accent-color:var(--control-ink);cursor:pointer}
-select:focus-visible,input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--control-ink);outline-offset:3px}
-input::-webkit-calendar-picker-indicator{background-color:color-mix(in srgb,var(--control-ink) 12%,white);padding:5px;border-radius:7px;cursor:pointer}
-@supports (appearance:base-select){
- select,select::picker(select){appearance:base-select}
- select{align-items:center;gap:10px}
- select::picker-icon{color:var(--control-ink)}
- select::picker(select){background:white;color:#173041;border:1px solid #c8d5df;border-radius:14px;padding:5px;margin-block:5px;box-shadow:0 12px 30px #0f243629;max-height:min(50dvh,360px)}
- option{min-height:44px;padding:8px 12px;border-radius:9px}
- option:checked{background:color-mix(in srgb,var(--control-ink) 10%,white);color:var(--control-ink);font-weight:650}
- option:is(:hover,:focus-visible){background:var(--control-ink);color:white}
+
+input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--control-ink);outline-offset:3px}
+.p-select,.p-datepicker{width:100%;min-width:0;min-height:44px;--p-form-field-border-radius:11px;--p-form-field-border-color:#819f93}
+.filters p-select{flex:1 0 144px;max-width:100%}
+.p-datepicker input.p-inputtext{min-width:0;flex:1;cursor:pointer;padding:10px 8px;font-size:14px}
+.p-datepicker .p-datepicker-dropdown{min-width:40px;color:#106556;background:#e4f4ec}
+.p-select-label{font-size:14px;align-self:center}
+.p-select-option,.p-datepicker-month{min-height:44px}
+.p-select-option.p-select-option-selected::after{content:'✓';margin-left:auto}
+.p-select-overlay,.p-datepicker-panel{border-radius:16px;box-shadow:0 16px 42px #0f37252b}
+.p-datepicker-panel{max-width:calc(100vw - 16px);--p-datepicker-date-width:2.4rem;--p-datepicker-date-height:2.4rem}
+.p-datepicker-panel table{min-width:0}
+.p-datepicker-panel :is(td,th){padding:2px;text-align:center;border:0}
+.p-datepicker-panel td span{margin:auto}
+.month-control{min-width:min(215px,100%)}
+@media(max-width:490px){.form-row{grid-template-columns:minmax(0,1fr)}.filters p-select{flex-basis:100%}}
+
+.p-datepicker-panel table{font:500 14px/1.25 system-ui;text-transform:none}
+.p-datepicker-panel button,.p-datepicker-panel .p-datepicker-month{font-size:14px}
+.p-datepicker-panel th{text-transform:none;letter-spacing:0;font-size:13px}
+@media(max-height:560px),(max-width:1024px){
+  .p-datepicker p-motion:has(.p-datepicker-panel){
+    position:fixed!important;inset:50% auto auto 50%!important;
+    transform:translate(-50%,-50%)!important;transform-origin:center!important;
+    width:min(350px,94vw)!important;min-width:0!important;margin:0!important;
+    box-shadow:0 10px 48px #11241847,0 0 0 100vmax #192f2955;border-radius:16px;
+  }
+  .p-datepicker-panel{width:100%!important;min-width:0!important;max-height:90dvh;overflow:auto}
 }
 
+.right-column{align-items:stretch}
+.right-column>section{min-width:0}
+.p-datepicker-panel td{font-size:14px}
+.p-autocomplete{min-height:44px;min-width:0;width:100%}
+.p-autocomplete .p-inputtext{min-width:0;width:0;flex:1;font-size:14px}
+.p-autocomplete .p-autocomplete-dropdown{color:#106556;background:#e4f4ec;min-width:40px}
+.p-autocomplete-option{min-height:44px}
+body :is(.p-select-overlay,.p-autocomplete-overlay,.p-datepicker-panel){border-radius:15px;box-shadow:0 14px 38px #1e2d4629;background:#fff}
+body :is(.p-select-option,.p-autocomplete-option){border-radius:10px}
+body :is(.p-select-option-selected,.p-autocomplete-option-selected){background:#d8f4eb;color:#124d41;font-weight:650}
+body .p-datepicker-panel .p-datepicker-day-selected{color:white;background:#106556}
+body .p-select-label{padding-inline:11px}
+body :is(.p-select,.p-autocomplete,.p-datepicker){--p-form-field-border-color:#789486;--p-form-field-border-radius:11px}
+@media(min-width:761px) and (max-width:1030px){.right-column{grid-template-columns:1fr}.filters p-select{max-width:190px}}
+@media(min-width:1031px) and (max-width:1240px){.form-row{grid-template-columns:minmax(0,1fr)}}

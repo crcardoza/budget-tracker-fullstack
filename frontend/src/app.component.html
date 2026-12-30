@@ -11,7 +11,7 @@
     <div class="language-bar"><button type="button" class="lang-toggle" (click)="toggleLanguage()" [attr.lang]="es() ? 'en' : 'es'" ><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg><span>{{ es() ? 'English' : 'Español' }}</span></button></div>
     <header class="page-header">
       <div><p class="eyebrow">{{ t('A LITTLE CLARITY, EVERY MONTH') }}</p><h1>{{ t('Your money, at a glance.') }}</h1><p class="muted">{{ t('Track what comes in, understand what goes out.') }}</p></div>
-      <label class="month-control">{{ t('Viewing month') }}<input type="month" [attr.aria-label]="t('Viewing month')" min="1900-01" max="2100-12" [value]="month()" (change)="changeMonth($event)"></label>
+      <label class="month-control">{{ t('Viewing month') }}<p-datepicker [ngModel]="viewing()" (ngModelChange)="changeMonth($event)" view="month" dateFormat="MM yy" [ariaLabel]="t('Viewing month')" [minDate]="start" [maxDate]="end" [showIcon]="true" [readonlyInput]="true"/></label>
     </header>
 
     @if (error()) {<div class="alert error" role="alert">{{ t(error()) }} <button type="button" (click)="refresh()" [disabled]="loading()">{{ t('Retry') }}</button></div>}
@@ -28,7 +28,7 @@
         <div class="panel-heading"><div><h2>{{ t('Transactions') }}</h2><p class="muted">{{ t('The details behind your month.') }}</p></div><span class="count-pill">{{ filteredEntries().length }} {{ t('entries') }}</span></div>
         <div class="filters">
           <input type="search" [attr.aria-label]="t('Search transactions')" [placeholder]="t('Search description or category')" [value]="search()" (input)="changeSearch($event)">
-          <select [attr.aria-label]="t('Transaction type filter')" [value]="filterType()" (change)="changeType($event)"><option value="ALL">{{ t('All types') }}</option><option value="INCOME">{{ t('Income') }}</option><option value="EXPENSE">{{ t('Expenses') }}</option></select>
+          <p-select [options]="filters()" optionLabel="label" optionValue="value" [ariaLabel]="t('Transaction type filter')" [ngModel]="filterType()" (ngModelChange)="filterType.set($event)"/>
         </div>
         @if (loading()) {<p class="empty" role="status">{{ t('Loading your ledger…') }}</p>}
         @else if (filteredEntries().length === 0) {
@@ -49,11 +49,14 @@
         <section class="panel form-panel" id="entry-form">
           <div class="panel-heading"><div><h2>{{ t(editing() ? 'Edit transaction' : 'Add transaction') }}</h2><p class="muted">{{ t('Small entries. A clearer picture.') }}</p></div></div>
           <form [formGroup]="form" (ngSubmit)="save()" novalidate>
-            <div class="form-row"><div><label for="type">{{ t('Type') }}</label><select id="type" formControlName="type"><option value="EXPENSE">{{ t('Expense') }}</option><option value="INCOME">{{ t('Income') }}</option></select></div><div><label for="date">{{ t('Date') }}</label><input id="date" type="date" min="1900-01-01" max="2100-12-31" formControlName="date"></div></div>
+            <div class="form-row"><div><label for="type">{{ t('Type') }}</label><p-select inputId="type" formControlName="type" [options]="types()" optionLabel="label" optionValue="value" [ariaLabel]="t('Type')"/></div><div><label for="date">{{ t('Date') }}</label><p-datepicker inputId="date" dataType="string" dateFormat="yy-mm-dd" [minDate]="start" [maxDate]="end" formControlName="date" [showIcon]="true" [readonlyInput]="true"/></div></div>
             @if (invalid('date')) {<small class="field-error">{{ t('Choose a date between 1900 and 2100.') }}</small>}
             <label for="description">{{ t('Description') }}</label><input id="description" formControlName="description" maxlength="120" [placeholder]="t('e.g. Weekly groceries')" [attr.aria-invalid]="invalid('description')">
             @if (invalid('description')) {<small class="field-error">{{ t('Enter a description, up to 120 characters.') }}</small>}
-            <div class="form-row"><div><label for="amount">{{ t('Amount (USD)') }}</label><input id="amount" type="number" step="0.01" min="0.01" max="9999999.99" formControlName="amount" placeholder="0.00" [attr.aria-invalid]="invalid('amount')"></div><div><label for="category">{{ t('Category') }}</label><input id="category" formControlName="category" list="category-options" maxlength="40" [attr.aria-invalid]="invalid('category')"><datalist id="category-options">@for (category of categories; track category) {<option [value]="sample(category)"></option>}</datalist></div></div>
+            <div class="form-row"><div><label for="amount">{{ t('Amount (USD)') }}</label><input id="amount" type="number" step="0.01" min="0.01" max="9999999.99" formControlName="amount" placeholder="0.00" [attr.aria-invalid]="invalid('amount')"></div><div><label for="category">{{ t('Category') }}</label><p-autocomplete inputId="category" formControlName="category" [dropdown]="true"
+              [dropdownAriaLabel]="t('Category')" [ariaLabel]="t('Category')" [showEmptyMessage]="false"
+              [suggestions]="suggestions()" (completeMethod)="suggestCategories($event.query)"
+              [delay]="0" [pt]="{pcInputText:{root:{maxlength:40}}}"/></div></div>
             @if (invalid('amount')) {<small class="field-error">{{ t('Use a positive amount with at most two decimal places.') }}</small>}
             @if (invalid('category')) {<small class="field-error">{{ t('Enter a category, up to 40 characters.') }}</small>}
             <button class="primary submit" type="submit" [disabled]="saving()">{{ t(saving() ? 'Saving…' : editing() ? 'Save changes' : '+ Add transaction') }}</button>

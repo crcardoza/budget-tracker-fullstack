@@ -1,7 +1,11 @@
+import { AutoCompleteModule } from 'primeng/autocomplete';
+import { PrimeNG } from 'primeng/config';
+import { DatePickerModule } from 'primeng/datepicker';
+import { SelectModule } from 'primeng/select';
 import { CommonModule } from '@angular/common';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Component, HostListener, OnInit, computed, inject, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component, HostListener, OnInit, computed, effect, inject, signal } from '@angular/core';
+import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { BudgetEntry, BudgetSummary, EntryType, localDate } from './models';
 
@@ -10,7 +14,7 @@ import { hosted, preference, remember, spanish } from './language';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, DatePickerModule, SelectModule, AutoCompleteModule],
   templateUrl: './app.component.html'
 })
 export class AppComponent implements OnInit {
@@ -28,6 +32,13 @@ export class AppComponent implements OnInit {
   readonly filterType = signal('ALL');
   readonly editing = signal<BudgetEntry | null>(null);
   readonly categories = ['Food', 'Housing', 'Transport', 'Health', 'Entertainment', 'Work', 'Other'];
+  readonly suggestions = signal<string[]>([]);
+  suggestCategories(query: string): void {
+    const prefix = query.trim().toLocaleLowerCase();
+    this.suggestions.set(this.categories.map(key => this.sample(key))
+      .filter(text => text.toLocaleLowerCase().includes(prefix)));
+  }
+
   readonly form = this.fb.nonNullable.group({
     type: ['EXPENSE' as EntryType, Validators.required],
     description: ['', [Validators.required, Validators.maxLength(120), Validators.pattern(/\S/)]],
@@ -47,6 +58,30 @@ export class AppComponent implements OnInit {
   })));
 
   readonly es = signal(preference() === 'es');
+  private readonly prime = inject(PrimeNG);
+  private readonly original = {...this.prime.translation};
+  private readonly calendarLocale = effect(()=>{
+    this.prime.setTranslation(this.es()?{
+      dayNames:'domingo lunes martes miércoles jueves viernes sábado'.split(' '),
+      dayNamesShort:'dom lun mar mié jue vie sáb'.split(' '),
+      dayNamesMin:'Do Lu Ma Mi Ju Vi Sá'.split(' '),
+      monthNames:'enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre'.split(' '),
+      monthNamesShort:'ene feb mar abr may jun jul ago sep oct nov dic'.split(' '),
+      firstDayOfWeek:1,today:'Hoy',clear:'Borrar',chooseDate:'Elegir fecha',chooseMonth:'Elegir mes',
+      chooseYear:'Elegir año',prevMonth:'Mes anterior',nextMonth:'Mes siguiente',
+      prevYear:'Año anterior',nextYear:'Año siguiente',emptyMessage:'Sin resultados',searchMessage:'{0} resultados disponibles',emptySearchMessage:'Sin coincidencias',
+      aria:{...this.original.aria,selectAll:'Seleccionar todo',unselectAll:'Desmarcar todo'}
+    }:this.original);
+  });
+  readonly start = new Date(1900,0,1);
+  readonly end = new Date(2100,11,31);
+  readonly viewing = computed(() => new Date(this.month()+'-01T12:00:00'));
+  readonly types = computed(() => [
+    {label:this.t('Expense'), value:'EXPENSE'}, {label:this.t('Income'), value:'INCOME'}
+  ]);
+  readonly filters = computed(() => [
+    {label:this.t('All types'),value:'ALL'}, this.types()[1], {label:this.t('Expenses'),value:'EXPENSE'}
+  ]);
   private readonly demo: Record<string, string> = {
     'Local workspace': '30-minute demo',
     'Your data stays in your local database.': 'Use sample data only. No account needed.',
@@ -190,20 +225,15 @@ export class AppComponent implements OnInit {
     }
   }
 
-  changeMonth(event: Event): void {
-    const value = (event.target as HTMLInputElement).value;
-    if (!value) return;
-    this.month.set(value);
+  changeMonth(date: Date | null): void {
+    if (!date) return;
+    this.month.set(date.getFullYear() + '-' + String(date.getMonth()+1).padStart(2,'0'));
     this.notice.set('');
     void this.refresh();
   }
 
   changeSearch(event: Event): void {
     this.search.set((event.target as HTMLInputElement).value);
-  }
-
-  changeType(event: Event): void {
-    this.filterType.set((event.target as HTMLSelectElement).value);
   }
 
   invalid(field: keyof typeof this.form.controls): boolean {
