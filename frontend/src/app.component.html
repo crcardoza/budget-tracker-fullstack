@@ -1,3 +1,10 @@
+<div class="portfolio-bar">
+  <a class="return-home" href="https://carlosrcardoza.uk/">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+    <span lang="en">Back to portfolio</span><span lang="es">Volver al portafolio</span>
+  </a>
+  <button type="button" class="lang-toggle"  (click)="toggleLanguage()" [attr.lang]="es() ? 'en' : 'es'" ><span>{{ es() ? 'English' : 'Español' }}</span></button>
+</div>
 <div class="shell">
   <aside class="sidebar">
     <a href="/" class="brand"><span class="brand-icon" aria-hidden="true">L</span> Ledger<span class="brand-dot">.</span></a>
@@ -8,7 +15,7 @@
   </aside>
 
   <main>
-    <div class="language-bar"><a class="return-home" href="https://carlosrcardoza.uk/"><span aria-hidden="true">←</span> {{ es() ? 'Portafolio' : 'Portfolio' }}</a><button type="button" class="lang-toggle"  (click)="toggleLanguage()" [attr.lang]="es() ? 'en' : 'es'" ><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg><span>{{ es() ? 'English' : 'Español' }}</span></button></div>
+
     <header class="page-header">
       <div><p class="eyebrow">{{ t('A LITTLE CLARITY, EVERY MONTH') }}</p><h1>{{ t('Your money, at a glance.') }}</h1><p class="muted">{{ t('Track what comes in, understand what goes out.') }}</p></div>
       <label class="month-control">{{ t('Viewing month') }}@defer (on immediate) {
