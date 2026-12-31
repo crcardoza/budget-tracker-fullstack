@@ -1,7 +1,7 @@
-import { AutoCompleteModule } from 'primeng/autocomplete';
+import { AutoComplete } from 'primeng/autocomplete';
 import { PrimeNG } from 'primeng/config';
-import { DatePickerModule } from 'primeng/datepicker';
-import { SelectModule } from 'primeng/select';
+import { DatePicker } from 'primeng/datepicker';
+import { Select } from 'primeng/select';
 import { CommonModule } from '@angular/common';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Component, HostListener, OnInit, computed, effect, inject, signal } from '@angular/core';
@@ -14,7 +14,7 @@ import { hosted, preference, remember, spanish } from './language';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, DatePickerModule, SelectModule, AutoCompleteModule],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, DatePicker, Select, AutoComplete],
   templateUrl: './app.component.html'
 })
 export class AppComponent implements OnInit {
